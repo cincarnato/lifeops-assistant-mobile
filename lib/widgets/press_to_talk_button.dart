@@ -30,7 +30,7 @@ class PressToTalkButton extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: double.infinity,
-          height: 70,
+          height: 90,
           decoration: BoxDecoration(
             color: Colors.transparent,
             border: Border.all(

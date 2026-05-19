@@ -14,14 +14,16 @@ class AssistantScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.read<AssistantController>();
     final themeMode = context.select((AssistantController c) => c.themeMode);
+    final isTtsEnabled = context.select((AssistantController c) => c.isTtsEnabled);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
         title: Text(
-          'LIFEOPS',
+          'LOPS',
           style: TextStyle(
             fontFamily: 'monospace',
             fontWeight: FontWeight.bold,
@@ -40,8 +42,15 @@ class AssistantScreen extends StatelessWidget {
           ),
           _buildCyberIconButton(
             context,
+            icon: isTtsEnabled ? Icons.volume_up : Icons.volume_off,
+            color: isTtsEnabled ? colorScheme.primary : colorScheme.primary.withOpacity(0.3),
+            onPressed: () => controller.toggleTts(),
+            tooltip: 'VOZ_SISTEMA',
+          ),
+          _buildCyberIconButton(
+            context,
             icon: themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
-            onPressed: () => context.read<AssistantController>().toggleTheme(),
+            onPressed: () => controller.toggleTheme(),
             tooltip: 'MODO_VISUAL',
             color: colorScheme.primary,
           ),
@@ -77,7 +86,6 @@ class AssistantScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     const AgentMessagePanel(),
                     const SizedBox(height: 10),
-                    _buildQuickActions(context),
                   ],
                 ),
               ),
@@ -87,13 +95,16 @@ class AssistantScreen extends StatelessWidget {
             
             // Panel Inferior: Interacción
             Expanded(
-              flex: 2,
+              flex: 1,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const AssistantStatusLabel(),
                   const SizedBox(height: 10),
-                  const PressToTalkButton(),
+                  Transform.scale(
+                    scale: 1.0,
+                    child: const PressToTalkButton(),
+                  ),
                   const SizedBox(height: 10),
                   const AssistantInputBar(),
                 ],
@@ -125,34 +136,6 @@ class AssistantScreen extends StatelessWidget {
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
       ),
-    );
-  }
-
-  Widget _buildQuickActions(BuildContext context) {
-    final controller = context.watch<AssistantController>();
-    final colorScheme = Theme.of(context).colorScheme;
-    
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _buildCyberIconButton(
-          context,
-          icon: controller.isTtsEnabled ? Icons.volume_up : Icons.volume_off,
-          color: controller.isTtsEnabled ? colorScheme.primary : colorScheme.primary.withOpacity(0.3),
-          onPressed: () => controller.toggleTts(),
-          tooltip: 'VOZ_SISTEMA',
-        ),
-        if (controller.state == AssistantState.speaking) ...[
-          const SizedBox(width: 10),
-          _buildCyberIconButton(
-            context,
-            icon: Icons.stop_circle_outlined,
-            color: colorScheme.secondary,
-            onPressed: () => controller.stopSpeaking(),
-            tooltip: 'SILENCIAR',
-          ),
-        ],
-      ],
     );
   }
 

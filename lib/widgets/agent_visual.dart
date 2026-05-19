@@ -41,9 +41,9 @@ class _AgentVisualState extends State<AgentVisual> with SingleTickerProviderStat
 
     switch (state) {
       case AssistantState.speaking:
-        rotationSpeed = 15.0; // High speed rotation for intensity
-        pulseIntensity = 2.5;
-        jitterScale = 8.0; // Noticeable vibration/jitter
+        rotationSpeed = 3.0; // Calmer rotation for speech
+        pulseIntensity = 1.2; // Subtler pulse
+        jitterScale = 0.0; // No jitter for a more composed look
         break;
       case AssistantState.listening:
         rotationSpeed = 3.0;
@@ -66,71 +66,78 @@ class _AgentVisualState extends State<AgentVisual> with SingleTickerProviderStat
         jitterScale = 0.0;
     }
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final t = _controller.value;
-        final pulse = (math.sin(t * 2 * math.pi * 5 * pulseIntensity) + 1) / 2;
-        
-        // Intensity jitter effect (vibration)
-        double offsetX = 0;
-        double offsetY = 0;
-        if (jitterScale > 0) {
-          offsetX = (_random.nextDouble() - 0.5) * jitterScale;
-          offsetY = (_random.nextDouble() - 0.5) * jitterScale;
+    return GestureDetector(
+      onTap: () {
+        if (state == AssistantState.speaking) {
+          context.read<AssistantController>().stopSpeaking();
         }
-
-        return Transform.translate(
-          offset: Offset(offsetX, offsetY),
-          child: SizedBox(
-            height: 280,
-            width: 280,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Cyberpunk Outer Glow
-                _buildGlow(color, pulse, pulseIntensity),
-                
-                // Concentric Technical Rings (Jarvis/HUD style)
-                _buildRing(
-                  size: 260,
-                  angle: t * 2 * math.pi * rotationSpeed,
-                  color: color.withOpacity(0.15),
-                  strokeWidth: 1.5,
-                  dashes: [10, 25],
-                ),
-                _buildRing(
-                  size: 230,
-                  angle: -t * 2 * math.pi * rotationSpeed * 0.7,
-                  color: color.withOpacity(0.3),
-                  strokeWidth: 3,
-                  dashes: [40, 15],
-                ),
-                _buildRing(
-                  size: 195,
-                  angle: t * 2 * math.pi * rotationSpeed * 1.8,
-                  color: color.withOpacity(0.5),
-                  strokeWidth: 2,
-                  dashes: [5, 8],
-                ),
-                _buildRing(
-                  size: 170,
-                  angle: -t * 2 * math.pi * rotationSpeed * 3.0,
-                  color: color.withOpacity(0.7),
-                  strokeWidth: 4,
-                  dashes: [2, 12],
-                ),
-                
-                // Central Power Core
-                _buildCore(color, pulse, state, pulseIntensity),
-
-                // Center visual indicator (Sound waves or Icons)
-                _buildCenterContent(state, color, pulse, pulseIntensity),
-              ],
-            ),
-          ),
-        );
       },
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final t = _controller.value;
+          final pulse = (math.sin(t * 2 * math.pi * 5 * pulseIntensity) + 1) / 2;
+          
+          // Intensity jitter effect (vibration)
+          double offsetX = 0;
+          double offsetY = 0;
+          if (jitterScale > 0) {
+            offsetX = (_random.nextDouble() - 0.5) * jitterScale;
+            offsetY = (_random.nextDouble() - 0.5) * jitterScale;
+          }
+
+          return Transform.translate(
+            offset: Offset(offsetX, offsetY),
+            child: SizedBox(
+              height: 280,
+              width: 280,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Cyberpunk Outer Glow
+                  _buildGlow(color, pulse, pulseIntensity),
+                  
+                  // Concentric Technical Rings (Jarvis/HUD style)
+                  _buildRing(
+                    size: 260,
+                    angle: t * 2 * math.pi * rotationSpeed,
+                    color: color.withOpacity(0.15),
+                    strokeWidth: 1.5,
+                    dashes: [10, 25],
+                  ),
+                  _buildRing(
+                    size: 230,
+                    angle: -t * 2 * math.pi * rotationSpeed * 0.7,
+                    color: color.withOpacity(0.3),
+                    strokeWidth: 3,
+                    dashes: [40, 15],
+                  ),
+                  _buildRing(
+                    size: 195,
+                    angle: t * 2 * math.pi * rotationSpeed * 1.8,
+                    color: color.withOpacity(0.5),
+                    strokeWidth: 2,
+                    dashes: [5, 8],
+                  ),
+                  _buildRing(
+                    size: 170,
+                    angle: -t * 2 * math.pi * rotationSpeed * 3.0,
+                    color: color.withOpacity(0.7),
+                    strokeWidth: 4,
+                    dashes: [2, 12],
+                  ),
+                  
+                  // Central Power Core
+                  _buildCore(color, pulse, state, pulseIntensity),
+
+                  // Center visual indicator (Sound waves or Icons)
+                  _buildCenterContent(state, color, pulse, pulseIntensity, t),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -175,7 +182,7 @@ class _AgentVisualState extends State<AgentVisual> with SingleTickerProviderStat
   }
 
   Widget _buildCore(Color color, double pulse, AssistantState state, double intensity) {
-    double scale = 1.0 + (0.15 * pulse * (state == AssistantState.speaking ? 1.5 : 1.0));
+    double scale = 1.0 + (0.15 * pulse * (state == AssistantState.speaking ? 1.2 : 1.0));
     
     return Transform.scale(
       scale: scale,
@@ -202,16 +209,17 @@ class _AgentVisualState extends State<AgentVisual> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildCenterContent(AssistantState state, Color color, double pulse, double intensity) {
+  Widget _buildCenterContent(AssistantState state, Color color, double pulse, double intensity, double t) {
     switch (state) {
       case AssistantState.speaking:
-        // Animated sound wave bars for Jarvis-like speech
+        // Harmonious sine-wave bars for a calmer speech visual
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(7, (i) {
-            final waveHeight = 15 + (55 * _random.nextDouble() * intensity);
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 60),
+            // Calculate a smooth height based on time and index
+            final waveValue = (math.sin(t * 2 * math.pi * 4 + (i * 0.8)) + 1) / 2;
+            final waveHeight = 15 + (35 * waveValue * intensity);
+            return Container(
               margin: const EdgeInsets.symmetric(horizontal: 2),
               width: 5,
               height: waveHeight,
@@ -219,7 +227,7 @@ class _AgentVisualState extends State<AgentVisual> with SingleTickerProviderStat
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(2),
                 boxShadow: [
-                  BoxShadow(color: color, blurRadius: 12, spreadRadius: 1),
+                  BoxShadow(color: color, blurRadius: 10, spreadRadius: 1),
                 ],
               ),
             );
